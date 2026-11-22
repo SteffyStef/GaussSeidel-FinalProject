@@ -1,0 +1,544 @@
+
+\documentclass[manuscript,screen,nonacm]{acmart}
+
+\title{Implementation and Experimental Analysis of the Gauss--Seidel Method}
+
+\author{Stefani Stephens}
+\affiliation{%
+  \institution{Olympic College}
+  \country{USA}
+}
+
+\begin{document}
+
+\begin{abstract}
+This paper presents an implementation and experimental
+evaluation of the Gauss--Seidel iterative method for
+solving systems of linear equations using GNU Octave.
+The study investigates convergence, numerical accuracy,
+stopping tolerances, and execution performance through
+a series of numerical experiments.
+\end{abstract}
+
+\maketitle
+
+% ==================================================
+\section{Introduction}
+% ==================================================
+
+The Gauss--Seidel method is an iterative numerical technique
+used to approximate solutions to systems of linear equations.
+Rather than solving the entire system directly, the method
+repeatedly updates estimates of the unknown variables using
+the most recently calculated values.
+
+Iterative methods are useful in numerical linear algebra,
+particularly when working with large systems where direct
+solution methods may require substantial computational
+resources. However, the Gauss--Seidel method does not
+converge for every coefficient matrix, making convergence
+behavior an important topic of investigation.
+
+The purpose of this project is to implement the
+Gauss--Seidel method in GNU Octave and evaluate its
+behavior through numerical experiments. The experiments
+examine systems of different sizes, convergence and
+divergence, the effect of stopping tolerances, and
+execution performance.
+
+The implementation is also compared with GNU Octave's
+built-in direct solver to evaluate numerical accuracy.
+Experimental measurements include iteration counts,
+residual errors, convergence status, and average
+execution times.
+
+% ==================================================
+\section{Background}
+% ==================================================
+
+A system of linear equations can be represented in
+matrix form as
+\begin{equation}
+Ax=b,
+\end{equation}
+where $A$ is an $n \times n$ coefficient matrix,
+$x$ is the vector of unknown variables, and $b$
+is the right-hand-side vector.
+
+The Gauss--Seidel method solves this system
+iteratively. Beginning with an initial estimate
+\cite{saad2003,burden2016},
+the method updates each component of the solution
+using
+\begin{equation}
+x_i^{(k+1)} =
+\frac{1}{a_{ii}}
+\left(
+b_i -
+\sum_{j=1}^{i-1} a_{ij}x_j^{(k+1)}
+-
+\sum_{j=i+1}^{n} a_{ij}x_j^{(k)}
+\right).
+\end{equation}
+
+Unlike the Jacobi method, which uses only values
+from the previous iteration, Gauss--Seidel uses
+newly computed values as soon as they become
+available.
+
+The method requires nonzero diagonal entries
+for the update formula. Strict diagonal dominance
+is a sufficient condition for convergence, although
+some matrices that are not strictly diagonally
+dominant may also converge.
+
+In this project, iterations stop when the infinity
+norm of the difference between consecutive
+solution estimates is smaller than a specified
+tolerance:
+\begin{equation}
+\left\|x^{(k+1)}-x^{(k)}\right\|_{\infty}
+< \varepsilon.
+\end{equation}
+
+The residual is measured separately using
+\begin{equation}
+r = \left\|Ax-b\right\|_{\infty}.
+\end{equation}
+
+The residual provides an additional measure of
+how closely the approximate solution satisfies
+the original system of equations.
+
+% ==================================================
+\section{Topic Discussion}
+% ==================================================
+
+\subsection{Implementation in GNU Octave}
+
+The Gauss--Seidel algorithm was implemented in GNU
+Octave using a function named \texttt{gauss\_seidel}.
+The function accepts five inputs: a coefficient
+matrix $A$, a right-hand-side vector $b$, an initial
+guess $x_0$, a stopping tolerance, and a maximum
+number of iterations.
+
+The function returns three outputs: the approximate
+solution vector, the number of iterations performed,
+and a Boolean convergence indicator.
+
+\subsection{Input Validation}
+
+Before beginning the iterative process, the
+implementation validates the supplied inputs.
+The coefficient matrix must be square, numeric,
+real, and finite, with no zero diagonal entries.
+
+The right-hand-side vector and initial guess must
+have dimensions compatible with the coefficient
+matrix. The tolerance must be positive and finite,
+and the maximum iteration count must be a positive
+integer.
+
+These checks help prevent invalid inputs from
+producing misleading numerical results.
+
+\subsection{Iterative Solution Process}
+
+The algorithm begins with the supplied initial
+guess and updates each component of the solution
+vector sequentially.
+
+During each iteration, the newest available
+solution values are used immediately. This is
+the defining characteristic of the Gauss--Seidel
+method.
+
+After updating all components, the algorithm
+compares the new solution estimate with the
+previous estimate using the infinity norm.
+
+If the difference is smaller than the specified
+tolerance, the function reports convergence and
+terminates. Otherwise, the process continues
+until the maximum iteration count is reached.
+
+The convergence indicator reports whether the
+stopping tolerance was satisfied; it does not
+independently guarantee that the approximate
+solution is accurate.
+
+\subsection{Experimental Programs}
+
+Two additional GNU Octave scripts were created.
+
+The \texttt{run\_experiments.m} script evaluates
+numerical solutions, convergence behavior,
+divergence, and different stopping tolerances.
+
+The \texttt{run\_benchmarks.m} script measures
+execution performance for systems of different
+sizes. Each benchmark is repeated 100 times,
+and the average execution time is recorded.
+
+Experimental results are exported to CSV files
+to support reproducibility and further analysis.
+
+% ==================================================
+\section{Empirical Results}
+% ==================================================
+
+\subsection{Numerical Experiments}
+
+Three diagonally dominant linear systems were tested
+using the Gauss--Seidel implementation. The systems
+contained two, three, and four unknown variables.
+
+All experiments used an initial guess of zero,
+a stopping tolerance of $10^{-6}$, and a maximum
+of 100 iterations.
+
+Table~\ref{tab:numerical_results} summarizes the
+iteration counts, residuals, and convergence
+status for the three systems.
+
+\begin{table}[htbp]
+\centering
+\caption{Gauss--Seidel Numerical Results}
+\label{tab:numerical_results}
+\begin{tabular}{lrrc}
+\hline
+System & Iterations & Residual & Converged \\
+\hline
+$2 \times 2$ & 8 & $4.418793 \times 10^{-8}$ & Yes \\
+$3 \times 3$ & 6 & $2.120044 \times 10^{-7}$ & Yes \\
+$4 \times 4$ & 7 & $2.805352 \times 10^{-7}$ & Yes \\
+\hline
+\end{tabular}
+\end{table}
+
+All three systems satisfied the stopping criterion
+before reaching the maximum iteration count.
+
+The residuals were small, indicating that the
+approximate solutions closely satisfied the
+original linear systems.
+
+The number of iterations did not increase
+monotonically with system size. This illustrates
+that convergence behavior depends on the
+properties of the coefficient matrix, rather
+than system size alone.
+
+\subsection{Divergence Experiment}
+
+To investigate convergence limitations, an additional
+experiment was performed using the coefficient matrix
+\begin{equation}
+A =
+\begin{bmatrix}
+1 & 3 \\
+2 & 1
+\end{bmatrix},
+\qquad
+b =
+\begin{bmatrix}
+4 \\
+3
+\end{bmatrix}.
+\end{equation}
+
+The experiment used an initial guess of zero,
+a tolerance of $10^{-6}$, and a maximum of
+20 iterations.
+
+Unlike the previous experiments, this system
+did not satisfy the stopping criterion.
+
+After 20 iterations, the approximate solution
+contained values with magnitudes on the order
+of $10^{15}$.
+
+The residual infinity norm was approximately
+$9.140396 \times 10^{15}$, indicating that the
+computed approximation did not closely satisfy
+the original system.
+
+This coefficient matrix is not strictly
+diagonally dominant. For this particular matrix,
+the Gauss--Seidel iteration diverges.
+
+The experiment demonstrates that convergence
+cannot be assumed for every linear system and
+that checking the stopping condition and
+residual is important when evaluating results.
+
+\subsection{Effect of Stopping Tolerance}
+
+The effect of stopping tolerance was investigated
+using the original $2 \times 2$ linear system.
+
+Three tolerance values were tested:
+$10^{-3}$, $10^{-6}$, and $10^{-9}$.
+
+All experiments used an initial guess of zero
+and a maximum of 100 iterations.
+
+Table~\ref{tab:tolerance_results} summarizes
+the results.
+
+\begin{table}[htbp]
+\centering
+\caption{Effect of Stopping Tolerance}
+\label{tab:tolerance_results}
+\begin{tabular}{lrr}
+\hline
+Tolerance & Iterations & Residual \\
+\hline
+$10^{-3}$ & 5 & $7.635674 \times 10^{-5}$ \\
+$10^{-6}$ & 8 & $4.418793 \times 10^{-8}$ \\
+$10^{-9}$ & 10 & $3.068603 \times 10^{-10}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+All three experiments satisfied their respective
+stopping tolerances.
+
+As the tolerance became smaller, the number
+of iterations increased from 5 to 10.
+
+The residual also decreased substantially,
+indicating that the approximate solution
+satisfied the original linear system more
+closely.
+
+These results demonstrate a tradeoff between
+the number of iterations required and the
+accuracy of the computed approximation for
+the tested system.
+
+\subsection{Performance Benchmarks}
+
+Execution performance was evaluated using the
+$2 \times 2$, $3 \times 3$, and $4 \times 4$
+linear systems.
+
+Each system was executed 100 times using a
+stopping tolerance of $10^{-6}$ and a maximum
+of 100 iterations.
+
+The average execution time was calculated by
+dividing the total elapsed time by the number
+of benchmark runs.
+
+Table~\ref{tab:benchmark_results} presents
+the measured performance results.
+
+\begin{table}[htbp]
+\centering
+\caption{Gauss--Seidel Performance Benchmarks}
+\label{tab:benchmark_results}
+\begin{tabular}{lrrr}
+\hline
+System & Iterations & Runs & Avg. Time (ms) \\
+\hline
+$2 \times 2$ & 8 & 100 & 0.2149 \\
+$3 \times 3$ & 6 & 100 & 0.2155 \\
+$4 \times 4$ & 7 & 100 & 0.2918 \\
+\hline
+\end{tabular}
+\end{table}
+
+All three systems satisfied the stopping
+tolerance during benchmarking.
+
+The $4 \times 4$ system had the highest
+average execution time among the tested systems.
+
+However, these systems are small, and the
+results should not be interpreted as a
+general measure of algorithm scalability.
+
+Execution times may vary depending on
+hardware, system activity, and measurement
+conditions.
+
+\subsection{Experimental Environment}
+
+All experiments were conducted on a Windows
+11 Home 64-bit computer.
+
+The hardware configuration included an AMD
+Ryzen 7 8700F eight-core processor operating
+at 4.10 GHz, 16 GB of RAM, and an NVIDIA
+GeForce RTX 5060 Ti graphics card with 16 GB
+of memory.
+
+The numerical experiments were performed
+using GNU Octave version 11.3.0.
+
+The report was prepared using TeXworks
+with the MiKTeX LaTeX distribution.
+
+All benchmark measurements were collected
+on the same computer to maintain a
+consistent experimental environment.
+
+\subsection{Comparison with the Direct Solver}
+
+The Gauss--Seidel implementation was compared
+with GNU Octave's built-in direct linear solver,
+using the backslash operator \texttt{A \textbackslash b}.
+
+The comparison used the original $2 \times 2$
+linear system with a stopping tolerance of
+$10^{-6}$.
+
+Both methods produced approximately the
+same solution:
+\begin{equation}
+x =
+\begin{bmatrix}
+1.8182 \\
+1.7273
+\end{bmatrix}.
+\end{equation}
+
+The maximum absolute difference between the
+Gauss--Seidel solution and the direct solver
+solution was approximately
+$1.205125 \times 10^{-8}$.
+
+This small difference demonstrates that the
+Gauss--Seidel implementation produced an
+accurate approximation for the tested system.
+
+The comparison provides numerical evidence
+supporting the correctness of the
+implementation.
+
+% ==================================================
+
+\subsection{Experimental Figures}
+
+Figure~\ref{fig:convergence} illustrates the
+difference between convergent and divergent
+systems.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]
+{../figures/convergence_comparison.png}
+\caption{Convergence comparison between systems.}
+\label{fig:convergence}
+\end{figure}
+
+Figure~\ref{fig:execution} compares the
+execution times measured during benchmarking.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]
+{../figures/execution_time_comparison.png}
+\caption{Execution time comparison.}
+\label{fig:execution}
+\end{figure}
+
+Figure~\ref{fig:systemsize} shows the
+relationship between system size and
+iteration count.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]
+{../figures/system_size_vs_iterations.png}
+\caption{System size versus iteration count.}
+\label{fig:systemsize}
+\end{figure}
+
+Figure~\ref{fig:toleranceiterations} shows
+the effect of tolerance on iteration count.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]
+{../figures/tolerance_vs_iterations.png}
+\caption{Tolerance versus iteration count.}
+\label{fig:toleranceiterations}
+\end{figure}
+
+Figure~\ref{fig:toleranceresidual} illustrates
+the relationship between tolerance and
+residual error.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]
+{../figures/tolerance_vs_residual.png}
+\caption{Tolerance versus residual error.}
+\label{fig:toleranceresidual}
+\end{figure}
+
+\section{Conclusion}
+
+This project implemented and evaluated the
+Gauss--Seidel iterative method using GNU Octave.
+The implementation successfully solved several
+systems of linear equations and demonstrated
+the importance of convergence behavior and
+stopping tolerances.
+
+The numerical experiments showed that the
+method converged for the tested $2 \times 2$,
+$3 \times 3$, and $4 \times 4$ systems.
+The divergence experiment demonstrated that
+the method does not converge for every
+coefficient matrix.
+
+The tolerance comparison showed that smaller
+stopping tolerances required additional
+iterations while producing smaller residuals.
+The comparison with GNU Octave's direct solver
+also demonstrated that the implemented method
+produced an accurate approximation for the
+tested system.
+
+Performance benchmarks provided measurements
+of execution time for three different system
+sizes. Although the larger tested system
+required slightly more execution time, the
+small size of these systems limits conclusions
+about performance on larger problems.
+
+Overall, this project provided practical
+experience with iterative numerical methods,
+algorithm implementation, convergence analysis,
+and experimental evaluation. Future work could
+investigate larger systems, additional matrix
+properties, and comparisons with other
+iterative methods.
+
+
+% ==================================================
+% References
+% ==================================================
+
+
+\begin{thebibliography}{9}
+
+\bibitem{saad2003}
+Y. Saad.
+\textit{Iterative Methods for Sparse Linear Systems}.
+2nd ed. Society for Industrial and Applied Mathematics,
+Philadelphia, PA, 2003.
+
+\bibitem{burden2016}
+R. L. Burden, J. D. Faires, and A. M. Burden.
+\textit{Numerical Analysis}.
+10th ed. Cengage Learning, Boston, MA, 2016.
+
+\end{thebibliography}
+
+
+\end{document}

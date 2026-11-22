@@ -1,0 +1,12 @@
+
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Editor backup files
+*~
+*.bak

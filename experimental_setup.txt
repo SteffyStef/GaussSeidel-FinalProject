@@ -1,0 +1,62 @@
+
+Gauss-Seidel Method Final Project
+Experimental Environment
+
+SOFTWARE
+GNU Octave Version: 11.3.0
+Operating System: Windows 11 Home
+Windows Version: 26H2
+OS Build: 26300.10075
+System Architecture: 64-bit, x64-based
+
+HARDWARE
+Computer: HP OMEN 35L Gaming Desktop
+Processor: AMD Ryzen 7 8700F
+CPU Cores: 8
+Processor Speed: 4.10 GHz
+Installed RAM: 16 GB (15.6 GB usable)
+Graphics Card: NVIDIA GeForce RTX 5060 Ti
+Graphics Memory: 16 GB
+
+EXPERIMENTAL SETTINGS
+Algorithm: Gauss-Seidel Iterative Method
+Programming Language: GNU Octave
+Test Systems: 2x2, 3x3, and 4x4
+Initial Guess: Zero vector
+Maximum Iterations: 100
+Primary Tolerance: 0.000001
+Additional Tolerances: 0.001 and 0.000000001
+Benchmark Repetitions: 100 per system
+
+PERFORMANCE MEASUREMENTS
+2x2 Average Execution Time: 1.4668 ms
+3x3 Average Execution Time: 1.4868 ms
+4x4 Average Execution Time: 1.6372 ms
+
+Note: Execution times are preliminary averages.
+
+
+BENCHMARK RESULTS
+Each system was executed 100 times.
+Tolerance: 1e-6
+Maximum iterations: 100
+
+2x2 system:
+Iterations: 8
+Average execution time: 0.2149 ms
+Converged: Yes
+
+3x3 system:
+Iterations: 6
+Average execution time: 0.2155 ms
+Converged: Yes
+
+4x4 system:
+Iterations: 7
+Average execution time: 0.2918 ms
+Converged: Yes
+
+Raw benchmark data:
+experiment_data/all_benchmarks.csv
+
+Note: Execution times may vary between runs.

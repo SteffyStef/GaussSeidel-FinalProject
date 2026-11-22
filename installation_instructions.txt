@@ -1,0 +1,41 @@
+
+GAUSS-SEIDEL FINAL PROJECT
+INSTALLATION AND EXECUTION INSTRUCTIONS
+
+1. SOFTWARE REQUIREMENTS
+   - GNU Octave
+   - Windows, Linux, or macOS
+
+2. INSTALLATION
+   - Install GNU Octave from https://octave.org/
+   - Extract the GaussSeidel_FinalProject ZIP file.
+   - Open GNU Octave.
+
+3. PROJECT FOLDERS
+   source_code/       - Octave source code
+   experiment_data/   - Raw experiment and benchmark data
+   figures/           - Generated graphs
+
+4. RUNNING THE PROJECT
+   - In GNU Octave, navigate to the source_code folder.
+   - Run the following commands:
+
+     run_experiments
+     run_benchmarks
+
+5. EXPECTED OUTPUT
+   - Numerical solutions
+   - Iteration counts
+   - Convergence status
+   - Residual measurements
+   - Execution-time benchmarks
+
+6. OUTPUT FILES
+   - Experiment CSV files are saved in experiment_data/.
+   - Benchmark results are saved in
+     experiment_data/all_benchmarks.csv.
+
+7. NOTES
+   - Execution times may vary depending on hardware.
+   - The implementation does not require additional
+     third-party Octave packages.
