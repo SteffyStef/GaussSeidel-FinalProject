@@ -113,6 +113,28 @@ the original system of equations.
 % ==================================================
 \section{Topic Discussion}
 % ==================================================
+\subsection{Real-World Applications}
+
+Linear algebra and iterative methods such as the
+Gauss--Seidel method have applications in several
+career fields.
+
+In electrical engineering, systems of linear equations
+are used to analyze electrical circuits and power
+distribution networks. In civil engineering, linear
+systems help determine forces and displacements in
+structures such as buildings and bridges.
+
+In mechanical engineering, iterative methods can be
+used to solve linear systems arising from heat transfer
+and fluid flow simulations. In computer science,
+iterative algorithms are important in numerical
+analysis, scientific computing, and solving large
+systems of equations.
+
+These applications demonstrate the importance of
+linear algebra in solving practical engineering
+and computational problems.
 
 \subsection{Implementation in GNU Octave}
 
@@ -419,6 +441,33 @@ supporting the correctness of the
 implementation.
 
 % ==================================================
+
+\subsection{GNU Octave Execution Results}
+
+Figure~\ref{fig:octave_execution} demonstrates the
+successful execution of the Gauss--Seidel algorithm
+in GNU Octave version 11.3.0.
+
+The original $2 \times 2$ system converged in eight
+iterations, producing an approximate solution of
+$x_1 = 1.8182$ and $x_2 = 1.7273$.
+
+The residual infinity norm was approximately
+$4.4188 \times 10^{-8}$, demonstrating the accuracy
+of the computed solution for this test system.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]
+{../figures/octave_execution_results.png}
+\caption{Successful execution of the Gauss--Seidel
+method in GNU Octave.}
+\Description{Octave command window showing the
+solution values, eight iterations, successful
+convergence, and a residual of 4.4188 times
+10 to the negative eighth power.}
+\label{fig:octave_execution}
+\end{figure}
 
 \subsection{Experimental Figures}
 
